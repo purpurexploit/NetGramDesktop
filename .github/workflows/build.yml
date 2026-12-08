@@ -28,8 +28,12 @@
           }
         },
         {
-          "name": "Build inside official Docker image",
-          "run": "docker run --rm --user root -v \"$PWD/tdesktop:/usr/src/tdesktop\" ghcr.io/telegramdesktop/tdesktop/centos_env:latest /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH"
+          "name": "Prepare Docker image",
+          "run": "pip install poetry && ./tdesktop/Telegram/build/prepare/linux.sh"
+        },
+        {
+          "name": "Build inside AyuGram Docker image",
+          "run": "docker run --rm --user root -v \"$PWD/tdesktop:/usr/src/tdesktop\" tdesktop:centos_env /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH"
         },
         {
           "name": "Upload",
