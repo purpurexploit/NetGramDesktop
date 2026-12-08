@@ -21,7 +21,7 @@ jobs:
         with:
           submodules: recursive
       - name: Build inside official Docker container
-        run: docker run --rm -v "$PWD:/usr/src/tdesktop" ghcr.io/telegramdesktop/tdesktop/centos_env:latest /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH='ABI_HASH'
+        run: docker run --rm -v "$PWD:/usr/src/tdesktop" ghcr.io/telegramdesktop/tdesktop/centos_env:latest /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
