@@ -29,7 +29,7 @@
         },
         {
           "name": "Build inside official Docker image",
-          "run": "docker run --rm -v \"$PWD/tdesktop:/usr/src/tdesktop\" ghcr.io/telegramdesktop/tdesktop/centos_env:latest bash -c \"cd /usr/src/tdesktop/Telegram && ./configure.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH && cd ../out && cmake --build . --config Release --parallel\""
+          "run": "docker run --rm -u $(id -u) -v \"$PWD/tdesktop:/usr/src/tdesktop\" ghcr.io/telegramdesktop/tdesktop/centos_env:latest /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH"
         },
         {
           "name": "Upload",
