@@ -19,14 +19,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          path: tdesktop
           submodules: recursive
+      - name: Prepare libraries
+        run: ./tdesktop/Telegram/build/prepare/linux.sh
       - name: Build inside official Docker container
-        run: docker run --rm -v "$PWD:/usr/src/tdesktop" ghcr.io/telegramdesktop/tdesktop/centos_env:latest /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
+        run: docker run --rm -v "$PWD/tdesktop:/usr/src/tdesktop" -v "$PWD/Libraries:/usr/src/Libraries" ghcr.io/telegramdesktop/tdesktop/centos_env:latest /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: NetGram-Linux
-          path: out/Release/AyuGram
+          path: tdesktop/out/Release/AyuGram
 
   build-windows:
     runs-on: windows-latest
@@ -34,6 +37,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          path: tdesktop
           submodules: recursive
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -42,21 +46,21 @@ jobs:
       - name: Prepare libraries
         shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          Telegram\build\prepare\win.bat
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" -vcvars_ver=14.44
+          tdesktop\Telegram\build\prepare\win.bat
       - name: Configure and Build
         shell: cmd
         run: |
-          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          cd Telegram
-          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" -vcvars_ver=14.44
+          cd tdesktop\Telegram
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASI%
           cd ..
           msbuild out\Telegram.sln /p:Configuration=Release /p:Platform=x64 /m
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: NetGram-Windows
-          path: out/Release/AyuGram.exe
+          path: tdesktop/out/Release/AyuGram.exe
 
   build-macos:
     runs-on: macos-latest
@@ -64,14 +68,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          path: tdesktop
           submodules: recursive
       - name: Install dependencies
         run: brew install automake libtool cmake wget pkg-config gnu-tar ninja nasm meson
       - name: Prepare libraries
-        run: ./Telegram/build/prepare/mac.sh
+        run: ./tdesktop/Telegram/build/prepare/mac.sh
       - name: Configure and Build
         run: |
-          cd Telegram
+          cd tdesktop/Telegram
           ./configure.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
           cd ..
           xcodebuild -project out/Telegram.xcodeproj -scheme Telegram -configuration Release build
@@ -79,4 +84,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NetGram-macOS
-          path: out/Release/AyuGram.app
+          path: tdesktop/out/Release/AyuGram.app
