@@ -28,12 +28,8 @@
           }
         },
         {
-          "name": "Prepare",
-          "run": "pip install poetry && ./tdesktop/Telegram/build/prepare/linux.sh"
-        },
-        {
-          "name": "Build",
-          "run": "docker run --rm -v \"$PWD/tdesktop:/usr/src/tdesktop\" tdesktop:centos_env /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH"
+          "name": "Build inside official Docker image",
+          "run": "docker run --rm -v \"$PWD/tdesktop:/usr/src/tdesktop\" ghcr.io/telegramdesktop/tdesktop/centos_env:latest bash -c \"cd /usr/src/tdesktop/Telegram && ./configure.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH && cd ../out && cmake --build . --config Release --parallel\""
         },
         {
           "name": "Upload",
@@ -70,6 +66,11 @@
             "arch": "x64",
             "toolset": "14.44"
           }
+        },
+        {
+          "name": "Link preinstalled MSYS2",
+          "shell": "cmd",
+          "run": "mkdir ThirdParty && mklink /J ThirdParty\\msys64 C:\\msys64 && C:\\msys64\\usr\\bin\\bash.exe -lc \"pacman -Sy --noconfirm\""
         },
         {
           "name": "Prepare",
