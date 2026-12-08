@@ -3,10 +3,10 @@ name: Build NetGram Desktop
 on:
   workflow_dispatch:
   push:
-branches:
-  - dev
-tags:
-  - "v*"
+    branches:
+      - dev
+    tags:
+      - "v*"
 
 env:
   API_ID: ${{ secrets.TDESKTOP_API_ID || "2040" }}
@@ -14,78 +14,78 @@ env:
 
 jobs:
   build-linux:
-runs-on: ubuntu-latest
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-    with:
-      path: tdesktop
-      submodules: recursive
-  - name: Install Poetry and Prepare libraries
-    run: |
-      pip install poetry
-      ./tdesktop/Telegram/build/prepare/linux.sh
-  - name: Build inside Docker container
-    run: docker run --rm -v "$PWD/tdesktop:/usr/src/tdesktop" tdesktop:centos_env /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
-  - name: Upload Linux Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: NetGram-Linux
-      path: tdesktop/out/Release/AyuGram
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: tdesktop
+          submodules: recursive
+      - name: Install Poetry and Prepare libraries
+        run: |
+          pip install poetry
+          ./tdesktop/Telegram/build/prepare/linux.sh
+      - name: Build inside Docker container
+        run: docker run --rm -v "$PWD/tdesktop:/usr/src/tdesktop" tdesktop:centos_env /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
+      - name: Upload Linux Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetGram-Linux
+          path: tdesktop/out/Release/AyuGram
 
   build-windows:
-runs-on: windows-latest
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-    with:
-      path: tdesktop
-      submodules: recursive
-  - name: Setup Python
-    uses: actions/setup-python@v5
-    with:
-      python-version: "3.10"
-  - name: Setup MSVC Dev Environment
-    uses: ilammy/msvc-dev-cmd@v1
-    with:
-      arch: x64
-      toolset: 14.44
-  - name: Prepare libraries
-    shell: cmd
-    run: tdesktop\Telegramuild\prepare\win.bat
-  - name: Configure and Build
-    shell: cmd
-    run: |
-      cd tdesktop\Telegram
-      call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
-      cd ..
-      cmake --build out --config Release --parallel
-  - name: Upload Windows Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: NetGram-Windows
-      path: tdesktop/out/Release/AyuGram.exe
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: tdesktop
+          submodules: recursive
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Setup MSVC Dev Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+          toolset: 14.44
+      - name: Prepare libraries
+        shell: cmd
+        run: tdesktop\Telegramuild\prepare\win.bat
+      - name: Configure and Build
+        shell: cmd
+        run: |
+          cd tdesktop\Telegram
+          call configure.bat x64 -D TDESKTOP_API_ID=%API_ID% -D TDESKTOP_API_HASH=%API_HASH%
+          cd ..
+          cmake --build out --config Release --parallel
+      - name: Upload Windows Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetGram-Windows
+          path: tdesktop/out/Release/AyuGram.exe
 
   build-macos:
-runs-on: macos-latest
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
-    with:
-      path: tdesktop
-      submodules: recursive
-  - name: Install dependencies
-    run: brew install automake libtool cmake wget pkg-config gnu-tar ninja nasm meson
-  - name: Prepare libraries
-    run: ./tdesktop/Telegram/build/prepare/mac.sh
-  - name: Configure and Build
-    run: |
-      cd tdesktop/Telegram
-      ./configure.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
-      cd ..
-      xcodebuild -project out/Telegram.xcodeproj -scheme Telegram -configuration Release build
-  - name: Upload macOS Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: NetGram-macOS
-      path: tdesktop/out/Release/AyuGram.app
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: tdesktop
+          submodules: recursive
+      - name: Install dependencies
+        run: brew install automake libtool cmake wget pkg-config gnu-tar ninja nasm meson
+      - name: Prepare libraries
+        run: ./tdesktop/Telegram/build/prepare/mac.sh
+      - name: Configure and Build
+        run: |
+          cd tdesktop/Telegram
+          ./configure.sh -D TDESKTOP_API_ID=$API_ID -D TDESKTOP_API_HASH=$API_HASH
+          cd ..
+          xcodebuild -project out/Telegram.xcodeproj -scheme Telegram -configuration Release build
+      - name: Upload macOS Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NetGram-macOS
+          path: tdesktop/out/Release/AyuGram.app
